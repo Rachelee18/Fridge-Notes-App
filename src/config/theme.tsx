@@ -9,6 +9,7 @@ export const colors = {
   inputText: '#182b55',
   icon: '#7b98ce',
   placeholder: '#b9bec9',
+  editorPlaceholder: '#c4cee4',
   helper: '#65a3f2',
   fab: '#123f9e',
   actionIcon: '#315db9',
