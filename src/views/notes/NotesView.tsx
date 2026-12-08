@@ -4,7 +4,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ScreenHeader from '../../components/ScreenHeader';
 import { notesStyles as styles } from '../../styles/NotesStyles';
 import { useNotesViewModel } from '../../viewmodels/useNotesViewModel';
-import { Fab, NoteActionsMenu, NoteSection } from './components';
+import {
+  Fab,
+  NoteActionsMenu,
+  NoteCreationModal,
+  NoteSection,
+  NoteShareModal,
+} from './components';
 
 export default function NotesView() {
   const {
@@ -14,7 +20,15 @@ export default function NotesView() {
     openMenu,
     closeMenu,
     handleAction,
+    sharingNote,
+    isShareModalVisible,
+    closeShareModal,
+    saveSharedUsers,
     createNote,
+    openNote,
+    isCreationModalVisible,
+    cancelCreateNote,
+    saveNewNote,
   } = useNotesViewModel();
 
   return (
@@ -24,12 +38,13 @@ export default function NotesView() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text style={styles.heading}>Minhas notas</Text>
 
-          {sections.map((section, index) => (
+          {sections.filter((section) => section.notes.length > 0).map((section, index) => (
             <NoteSection
               key={section.title}
               section={section}
               showDivider={index > 0}
               onOpenMenu={openMenu}
+              onOpenNote={openNote}
             />
           ))}
         </ScrollView>
@@ -42,6 +57,17 @@ export default function NotesView() {
         actions={actions}
         onClose={closeMenu}
         onSelect={handleAction}
+      />
+      <NoteCreationModal
+        visible={isCreationModalVisible}
+        onCancel={cancelCreateNote}
+        onSave={saveNewNote}
+      />
+      <NoteShareModal
+        visible={isShareModalVisible}
+        existingUsers={sharingNote?.sharedUsers ?? []}
+        onCancel={closeShareModal}
+        onSave={saveSharedUsers}
       />
     </SafeAreaView>
   );
