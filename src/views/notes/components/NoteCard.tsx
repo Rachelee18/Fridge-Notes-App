@@ -1,15 +1,10 @@
 import { Pressable, Text, View } from 'react-native';
 
+import NoteCardProps from '@/types/notecardprops';
 import IconButton from '../../../components/ui/IconButton';
 import { colors } from '../../../config/theme';
 import { notesStyles } from '../../../styles/NotesStyles';
-import type { Note } from '../../../models/note';
 
-type NoteCardProps = {
-  note: Note;
-  onOpenMenu: (note: Note) => void;
-  onOpenNote: (note: Note) => void;
-};
 
 export default function NoteCard({ note, onOpenMenu, onOpenNote }: NoteCardProps) {
   return (
