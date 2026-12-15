@@ -8,12 +8,20 @@ export const noteActionIdSchema = z.enum(NOTE_ACTION_IDS);
 
 export const noteActionIconSchema = z.enum(NOTE_ACTION_ICONS);
 
+export const noteShareSchema = z.object({
+  email: z.string().email(),
+  permission: z.enum(['reader', 'editor']),
+});
+
 export const noteSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   color: hexColorSchema,
+  body: z.string().optional(),
+  category: z.string().min(1).optional(),
   accent: hexColorSchema.optional(),
   sharedWith: z.array(z.string()).optional(),
+  sharedUsers: z.array(noteShareSchema).optional(),
   createdAt: z.string().optional(),
 });
 
