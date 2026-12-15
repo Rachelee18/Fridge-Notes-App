@@ -65,6 +65,7 @@ export default function NotesView() {
       />
       <NoteShareModal
         visible={isShareModalVisible}
+        note={sharingNote}
         existingUsers={sharingNote?.sharedUsers ?? []}
         onCancel={closeShareModal}
         onSave={saveSharedUsers}

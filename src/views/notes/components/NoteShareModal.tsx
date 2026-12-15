@@ -1,13 +1,15 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 
 import { colors } from '../../../config/theme';
-import type { NotePermission, NoteShare } from '../../../models/note';
+import { createSharedNoteUrl } from '../../../lib/shared-note';
+import type { Note, NotePermission, NoteShare } from '../../../models/note';
 import { notesStyles as styles } from '../../../styles/NotesStyles';
 
 type NoteShareModalProps = {
   visible: boolean;
+  note: Note | null;
   existingUsers: NoteShare[];
   onCancel: () => void;
   onSave: (users: NoteShare[]) => void;
@@ -15,6 +17,7 @@ type NoteShareModalProps = {
 
 export default function NoteShareModal({
   visible,
+  note,
   existingUsers,
   onCancel,
   onSave,
@@ -51,6 +54,24 @@ export default function NoteShareModal({
     onCancel();
   };
 
+  const shareNote = async () => {
+    if (!note) {
+      Alert.alert('Nota não encontrada', 'Não foi possível gerar o link de compartilhamento.');
+      return;
+    }
+
+    const url = createSharedNoteUrl(note);
+    try {
+      await Share.share({
+        title: note.title,
+        message: `Veja a nota "${note.title}": ${url}`,
+        url,
+      });
+    } catch {
+      Alert.alert('Não foi possível compartilhar', 'Tente novamente em instantes.');
+    }
+  };
+
   return (
     <Modal animationType="fade" transparent visible={visible} onRequestClose={cancel}>
       <View style={styles.creationBackdrop}>
@@ -60,6 +81,20 @@ export default function NoteShareModal({
         >
           <View style={styles.creationCard}>
             <Text style={styles.creationHeading}>Compartilhar nota</Text>
+
+            <Text style={styles.creationLabel}>Link de compartilhamento</Text>
+            <Text style={styles.shareLinkHint}>
+              Qualquer pessoa com o link pode visualizar esta nota.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Compartilhar link da nota"
+              onPress={() => void shareNote()}
+              style={({ pressed }) => [styles.shareLinkButton, pressed && styles.pressed]}
+            >
+              <MaterialCommunityIcons name="share-variant" size={19} color={colors.white} />
+              <Text style={styles.shareLinkButtonText}>Compartilhar link</Text>
+            </Pressable>
 
             <Text style={styles.creationLabel}>Adicionar usuário por e-mail</Text>
             <View style={styles.shareRow}>

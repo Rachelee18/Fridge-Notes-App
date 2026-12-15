@@ -5,7 +5,7 @@ import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '../../config/theme';
-import type { NoteShare } from '../../models/note';
+import type { Note, NoteShare } from '../../models/note';
 import { notesService } from '../../services/notes.service';
 import { noteEditorStyles as styles } from '../../styles/NoteEditorStyles';
 import { NoteShareModal } from './components';
@@ -26,6 +26,7 @@ export default function NoteEditorView() {
   const [title, setTitle] = useState(getSingleParam(params.title) ?? '');
   const [body, setBody] = useState(getSingleParam(params.body) ?? '');
   const [sharedUsers, setSharedUsers] = useState<NoteShare[]>([]);
+  const [sharingNote, setSharingNote] = useState<Note | null>(null);
   const [isShareModalVisible, setShareModalVisible] = useState(false);
   const color = getSingleParam(params.color) ?? colors.white;
   const createdAt = getSingleParam(params.createdAt);
@@ -78,6 +79,7 @@ export default function NoteEditorView() {
     }
 
     setSharedUsers(note.sharedUsers ?? []);
+    setSharingNote(note);
     setShareModalVisible(true);
   };
 
@@ -93,6 +95,9 @@ export default function NoteEditorView() {
     }
 
     setSharedUsers(users);
+    setSharingNote((currentNote) =>
+      currentNote ? { ...currentNote, sharedUsers: users, sharedWith: users.map((user) => user.email) } : null,
+    );
     setShareModalVisible(false);
   };
 
@@ -146,6 +151,7 @@ export default function NoteEditorView() {
       </View>
       <NoteShareModal
         visible={isShareModalVisible}
+        note={sharingNote}
         existingUsers={sharedUsers}
         onCancel={() => setShareModalVisible(false)}
         onSave={saveSharedUsers}
